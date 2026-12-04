@@ -1,18 +1,8 @@
-# Python
-__pycache__/
-*.py[cod]
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Virtual Environment
 venv/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+anaconda_projects/
+*.pyc
 .env
-
-# Model Files
-*.pkl
-*.joblib
-
-# OS Files
 .DS_Store
-Thumbs.db
