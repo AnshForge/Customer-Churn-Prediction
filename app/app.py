@@ -827,7 +827,8 @@ elif page == "Model Insights":
     )
 
     st.markdown("### Logistic Regression coefficients")
-        coefficients = pd.DataFrame({
+
+    coefficients = pd.DataFrame({
         "Feature": feature_columns,
         "Coefficient": model.coef_[0]
     })
