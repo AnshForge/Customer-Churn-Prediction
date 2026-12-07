@@ -658,6 +658,7 @@ elif page == "Predict Churn":
         )
 
     if submitted:
+        st.session_state.pop("last_prediction", None)
         customer = {
             "Gender": gender,
             "Senior Citizen": senior_citizen,
@@ -712,8 +713,8 @@ elif page == "Predict Churn":
                 "prediction": prediction,
                 "probability": churn_probability,
                 "customer": customer,
+                "input_features": input_features.copy(),
             }
-
         except Exception as exc:
             st.error("Prediction failed. Check the saved model and preprocessing artifacts.")
             st.exception(exc)
@@ -826,6 +827,39 @@ elif page == "Model Insights":
     )
 
     st.markdown("### Logistic Regression coefficients")
+        coefficients = pd.DataFrame({
+        "Feature": feature_columns,
+        "Coefficient": model.coef_[0]
+    })
+
+    coefficients["Impact"] = np.where(
+        coefficients["Coefficient"] > 0,
+        "Higher churn odds",
+        "Lower churn odds"
+    )
+
+    coefficients["Absolute Impact"] = (
+        coefficients["Coefficient"].abs()
+    )
+
+    coefficients = coefficients.sort_values(
+        by="Absolute Impact",
+        ascending=False
+    )
+
+    st.caption(
+        "Positive coefficients increase estimated churn odds, "
+        "while negative coefficients decrease them. "
+        "These are model associations, not proof of causation."
+    )
+
+    st.dataframe(
+        coefficients[
+            ["Feature", "Coefficient", "Impact"]
+        ].style.format({"Coefficient": "{:.4f}"}),
+        use_container_width=True,
+        hide_index=True
+    )
 
     st.markdown("### Model selection rationale")
     st.markdown(
