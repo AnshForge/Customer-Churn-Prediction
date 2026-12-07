@@ -170,11 +170,26 @@ st.markdown(
     [data-testid="stMetricLabel"] { color:var(--muted) !important; }
     [data-testid="stMetricValue"] { color:var(--text) !important; }
     .stTabs [data-baseweb="tab-list"] { gap:8px; }
-    .stTabs [data-baseweb="tab"] {
-        background:#101d2e; border-radius:9px 9px 0 0; padding:10px 16px;
+  /* Form labels - automatically adapt to Streamlit theme */
+    [data-testid="stWidgetLabel"],
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stWidgetLabel"] label {
+        color: var(--text) !important;
+        opacity: 1 !important;
+        font-weight: 600 !important;
     }
-    footer {visibility:hidden;}
+    
+    /* Helper text and captions */
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p {
+        color: var(--muted) !important;
+        opacity: 1 !important;
+    }
+    
+  
+    
     </style>
+   
     """,
     unsafe_allow_html=True,
 )
