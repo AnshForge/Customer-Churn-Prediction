@@ -244,41 +244,62 @@ except Exception as exc:
 # ============================================================
 # NOTEBOOK-MATCHED PREPROCESSING
 # ============================================================
+
 def preprocess_customer(customer: dict) -> pd.DataFrame:
     """
-    Reproduce the notebook's sequence:
-    1. Gender: Male=1, Female=0
-    2. Other binary columns: Yes=1, No=0
-    3. pd.get_dummies(..., drop_first=True, dtype=int)
-    4. Align exactly to X_train feature columns
-    5. Apply the fitted StandardScaler to the three numeric columns
+    Reproduce the notebook's training schema exactly.
+    Encode categorical values against the saved training columns.
     """
+
+    # Start with the customer's original input
     row = pd.DataFrame([customer])
 
-    # Same binary mapping as notebook cell 88.
-    row["Gender"] = row["Gender"].map({"Male": 1, "Female": 0})
+    # Binary encoding
+    row["Gender"] = row["Gender"].map({
+        "Male": 1,
+        "Female": 0
+    })
 
     for col in binary_columns:
         if col != "Gender":
-            row[col] = row[col].map({"Yes": 1, "No": 0})
+            row[col] = row[col].map({
+                "Yes": 1,
+                "No": 0
+            })
 
-    # Same one-hot encoding setup as notebook cell 91.
-    row = pd.get_dummies(
-        row,
-        columns=multi_category_columns,
-        drop_first=True,
-        dtype=int,
+    # Create every expected training feature explicitly.
+    # This prevents single-row get_dummies() from dropping
+    # valid categorical information.
+    encoded = pd.DataFrame(
+        0,
+        index=[0],
+        columns=feature_columns,
+        dtype=int
     )
 
-    # The model was trained with the complete training feature schema.
-    # A single customer row will not generate every possible dummy column.
-    row = row.reindex(columns=feature_columns, fill_value=0)
+    # Assign binary features
+    for col in binary_columns:
+        encoded[col] = row[col].iloc[0]
 
-    # Same fitted scaler from notebook cell 95.
-    row[numerical_columns] = scaler.transform(row[numerical_columns])
+    # Assign numerical features
+    for col in numerical_columns:
+        encoded[col] = customer[col]
 
-    # Explicitly retain training column order.
-    return row[feature_columns]
+    # Assign categorical dummy features
+    for col in multi_category_columns:
+        feature_name = f"{col}_{customer[col]}"
+
+        if feature_name in encoded.columns:
+            encoded[feature_name] = 1
+
+    # Apply the original fitted scaler
+    encoded[numerical_columns] = scaler.transform(
+        encoded[numerical_columns]
+    )
+
+    # Preserve exact training feature order
+    return encoded[feature_columns]
+
 
 
 def build_recommendations(customer: dict, churn_probability: float) -> list[str]:
