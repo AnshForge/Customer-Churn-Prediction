@@ -85,6 +85,77 @@ st.markdown(
         }
     }
 
+    /* Sidebar Navigation Buttons (matching Heart Disease structure, ChurnGuard colors) */
+    [data-testid="stSidebar"] .stButton > button {
+        width: 100%;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 0.62rem 0.9rem !important;
+        border-radius: 10px !important;
+        font-weight: 500 !important;
+        font-size: 0.92rem !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        color: var(--muted) !important;
+        box-shadow: none !important;
+        transition: all 0.18s ease !important;
+        min-height: 42px !important;
+    }
+    [data-testid="stSidebar"] .stButton > button > div {
+        width: 100%;
+        display: flex;
+        justify-content: flex-start !important;
+        align-items: center;
+        gap: 8px;
+    }
+    [data-testid="stSidebar"] .stButton > button:hover {
+        background: rgba(67, 217, 197, 0.10) !important;
+        color: var(--text) !important;
+        border-color: var(--line) !important;
+    }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+        background: linear-gradient(100deg, #43d9c5, #b7f36b) !important;
+        color: #071421 !important;
+        font-weight: 700 !important;
+        border: 0 !important;
+        box-shadow: 0 6px 20px rgba(67, 217, 197, 0.22) !important;
+    }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] p,
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] span {
+        color: #071421 !important;
+    }
+    .sb-info-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 4px;
+    }
+    .sb-info-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(67, 217, 197, 0.10);
+        border: 1px solid rgba(67, 217, 197, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--teal);
+        flex-shrink: 0;
+        font-size: 0.85rem;
+    }
+    .sb-info-title { font-size: 0.74rem; color: var(--muted) !important; line-height: 1.2; }
+    .sb-info-val { font-size: 0.86rem; font-weight: 600; color: var(--text) !important; line-height: 1.3; }
+    .sb-note-card {
+        background: rgba(16, 29, 46, 0.88);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-top: 16px;
+        font-size: 0.75rem;
+        line-height: 1.45;
+        color: var(--muted);
+    }
+
     h1, h2, h3 {
         font-family: 'Space Grotesk', sans-serif !important;
         letter-spacing: -.035em;
@@ -412,10 +483,13 @@ def build_recommendations(customer: dict, churn_probability: float) -> list[str]
 # ============================================================
 # SIDEBAR NAVIGATION
 # ============================================================
+if "page_navigation" not in st.session_state:
+    st.session_state.page_navigation = "Overview"
+
 with st.sidebar:
     st.markdown(
         """
-        <div class="brand">
+        <div class="brand" style="border-bottom:1px solid var(--line);padding:18px 2px 14px 2px;margin-top:8px;margin-bottom:14px;">
             <div class="brand-mark">↗</div>
             <div>
                 <div class="brand-name">ChurnGuard</div>
@@ -430,25 +504,53 @@ with st.sidebar:
         '<div class="eyebrow">WORKSPACE</div>',
         unsafe_allow_html=True,
     )
-    page = st.radio(
-        "Navigation",
-        ["Overview", "Predict Churn", "Model Insights", "About Project"],
-        label_visibility="collapsed",
-        key="page_navigation",
-    )
+    CHURN_NAV = {
+        "Overview": ":material/dashboard:",
+        "Predict Churn": ":material/person_search:",
+        "Model Insights": ":material/analytics:",
+        "About Project": ":material/info:",
+    }
+    for item, icon in CHURN_NAV.items():
+        is_active = st.session_state.page_navigation == item
+        if st.button(
+            f"{icon}  {item}",
+            key=f"nav_{item}",
+            type="primary" if is_active else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page_navigation = item
+            st.rerun()
 
-    st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-    st.markdown('<div class="eyebrow">MODEL STATUS</div>', unsafe_allow_html=True)
+    page = st.session_state.page_navigation
+
+    st.markdown('<div class="eyebrow" style="margin-top:18px;">MODEL STATUS</div>', unsafe_allow_html=True)
     st.markdown(
-        '<span class="pill">● MODEL LOADED</span>',
-        unsafe_allow_html=True,
-    )
-    st.caption("Tuned Logistic Regression")
-    st.caption(f"{len(feature_columns)} trained input features")
-    st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="small-note">Customer churn prediction prototype · '
-        'Built with Python, Scikit-learn and Streamlit</div>',
+        f"""
+        <div class="sb-info-row">
+          <div class="sb-info-icon">●</div>
+          <div>
+            <div class="sb-info-title">Status</div>
+            <div class="sb-info-val" style="color:var(--teal) !important;">MODEL LOADED</div>
+          </div>
+        </div>
+        <div class="sb-info-row">
+          <div class="sb-info-icon">⚙</div>
+          <div>
+            <div class="sb-info-title">Algorithm</div>
+            <div class="sb-info-val">Tuned Logistic Regression</div>
+          </div>
+        </div>
+        <div class="sb-info-row">
+          <div class="sb-info-icon">▤</div>
+          <div>
+            <div class="sb-info-title">Features</div>
+            <div class="sb-info-val">{len(feature_columns)} trained input features</div>
+          </div>
+        </div>
+        <div class="sb-note-card">
+          Customer churn prediction prototype · Built with Python, Scikit-learn and Streamlit
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
