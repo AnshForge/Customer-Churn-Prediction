@@ -51,12 +51,39 @@ st.markdown(
         color: var(--text);
     }
 
-    [data-testid="stHeader"] { background: rgba(8, 17, 31, .82); }
+    /* Hide top navbar so it never overlaps headings */
+    [data-testid="stHeader"] { display: none !important; }
+
+    /* Static 20% / 80% sidebar & disabled collapse/drag */
+    [data-testid="stSidebarHeader"],
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarResizeHandle"],
+    [data-testid="stSidebar"] [role="separator"] {
+        display: none !important;
+        pointer-events: none !important;
+    }
+
     [data-testid="stSidebar"] {
         background: #0b1727;
         border-right: 1px solid var(--line);
+        resize: none !important;
     }
     [data-testid="stSidebar"] * { color: var(--text); }
+
+    @media (min-width: 769px) {
+        [data-testid="stSidebar"] {
+            width: 20vw !important;
+            min-width: 240px !important;
+            max-width: 20vw !important;
+            flex: 0 0 20vw !important;
+        }
+        [data-testid="stMain"] {
+            width: 80vw !important;
+            flex: 1 1 80vw !important;
+        }
+    }
 
     h1, h2, h3 {
         font-family: 'Space Grotesk', sans-serif !important;
@@ -185,8 +212,6 @@ st.markdown(
         color: var(--muted) !important;
         opacity: 1 !important;
     }
-    
-  
     
     </style>
    
